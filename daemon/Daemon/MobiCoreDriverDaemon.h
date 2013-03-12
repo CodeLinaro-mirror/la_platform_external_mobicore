@@ -6,7 +6,7 @@
  * The MobiCore driver class implements the ConnectionHandler interface.
  *
  * <!-- Copyright Giesecke & Devrient GmbH 2009 - 2012 -->
- * 
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
  * are met:
@@ -44,148 +44,201 @@
 
 #define MAX_SERVERS 2
 
-class MobicoreDriverResources {
+class MobicoreDriverResources
+{
 public:
-	Connection *conn;
-	CWsm* pTciWsm;
-	uint8_t *tci;
-	uint32_t sessionId;
-	
-	MobicoreDriverResources(
-		Connection *conn,
-		uint8_t* tci,
-		CWsm* pTciWsm,
-		uint32_t sessionId
-	) {
-		this->conn = conn;
-		this->pTciWsm = pTciWsm;
-		this->sessionId = sessionId;
-	};
+    Connection *conn;
+    CWsm *pTciWsm;
+    uint8_t *tci;
+    uint32_t sessionId;
+
+    MobicoreDriverResources(
+        Connection *conn,
+        uint8_t *tci,
+        CWsm *pTciWsm,
+        uint32_t sessionId
+    ) {
+        this->conn = conn;
+        this->pTciWsm = pTciWsm;
+        this->sessionId = sessionId;
+    };
 };
 
-typedef std::list<MobicoreDriverResources*> driverResourcesList_t;
+typedef std::list<MobicoreDriverResources *> driverResourcesList_t;
 
-class MobiCoreDriverDaemon : ConnectionHandler {
+class MobiCoreDriverDaemon : ConnectionHandler
+{
 
 public:
 
-	/**
-	 * Create daemon object
-	 *
-	 * @param enableScheduler Enable NQ IRQ scheduler
-	 * @param loadMobicore Load mobicore image to DDR
-	 * @param mobicoreImage Mobicore image path
-	 * @param donateRamSize Ram donation size in bytes
-	 */
-	MobiCoreDriverDaemon(
-		bool enableScheduler,
-		/**< Mobicore loading to DDR */
-		bool loadMobicore,
-		std::string mobicoreImage,
-		unsigned int donateRamSize,
-		/**< Mobicore driver loading at start-up */
-		bool loadDriver,
-		std::string driverPath
-	);
+    /**
+     * Create daemon object
+     *
+     * @param enableScheduler Enable NQ IRQ scheduler
+     * @param loadDriver Load driver at daemon startup
+     * @param driverPath Startup driver path
+     */
+    MobiCoreDriverDaemon(
+        bool enableScheduler,
 
-	virtual ~MobiCoreDriverDaemon(
-	    void
-	);
+        /**< Mobicore driver loading at start-up */
+        bool loadDriver,
+        std::vector<std::string> drivers
+    );
 
-	void dropConnection(
-	    Connection *connection
-	);
+    virtual ~MobiCoreDriverDaemon(
+        void
+    );
 
-	bool handleConnection(
-	    Connection *connection
-	);
+    void dropConnection(
+        Connection *connection
+    );
 
-	void run(
-		void
-	);
+    bool handleConnection(
+        Connection *connection
+    );
+
+    void run(
+        void
+    );
 
 private:
+    MobiCoreDevice *mobiCoreDevice;
+    /**< Flag to start/stop the scheduler */
+    bool enableScheduler;
+    /**< Flag to load drivers at startup */
+    bool loadDriver;
+    std::vector<std::string> drivers;
+    /**< List of resources for the loaded drivers */
+    driverResourcesList_t driverResources;
+    /**< List of servers processing connections */
+    Server *servers[MAX_SERVERS];
 
-	MobiCoreDevice *mobiCoreDevice;
-	/**< Flag to start/stop the scheduler */
-	bool enableScheduler;
-	/**< Flag to load mobicore image to DDR */
-	bool loadMobicore;
-	/**< Mobicore image location */
-	std::string mobicoreImage;
-	/**< Ram size to donate */
-	unsigned int donateRamSize;
-	bool loadDriver;
-	std::string driverPath;
-	/**< List of resources for the loaded drivers */
-	driverResourcesList_t driverResources;
-	/**< List of servers processing connections */	
-	Server *servers[MAX_SERVERS];
+    bool checkPermission(Connection *connection);
 
-	size_t writeResult(
-		Connection  *connection,
-		mcDrvRsp_t  code
-	);
+    size_t writeResult(
+        Connection  *connection,
+        mcResult_t  code
+    );
 
-	/**
-		* Resolve a device ID to a MobiCore device.
-		*
-		* @param deviceId Device identifier of the device.
-		* @return Reference to the device or NULL if device could not be found.
-		*/
-	MobiCoreDevice *getDevice(
-		uint32_t deviceId
-	);
-	
-	/**
-	 * Load Device driver
-	 *
-	 * @param driverPath Path to the driver file
-	 * @return True for success/false for failure
-	 */
-	bool loadDeviceDriver(
-		std::string driverPath
-	);
+    /**
+        * Resolve a device ID to a MobiCore device.
+        *
+        * @param deviceId Device identifier of the device.
+        * @return Reference to the device or NULL if device could not be found.
+        */
+    MobiCoreDevice *getDevice(
+        uint32_t deviceId
+    );
 
-	void processOpenDevice(
-		Connection *connection
-	);
+    /**
+     * Load Device driver
+     *
+     * @param driverPath Path to the driver file
+     * @return True for success/false for failure
+     */
+    bool loadDeviceDriver(std::string driverPath);
 
-	void processOpenSession(
-		Connection *connection
-	);
+    /**
+     * Open Device command
+     *
+     * @param connection Connection object
+     */
+    void processOpenDevice(Connection *connection);
 
-	void processNqConnect(
-		Connection *connection
-	);
+    /**
+     * Open Session command
+     *
+     * @param connection Connection object
+     */
+    void processOpenSession(Connection *connection);
 
-	void processCloseDevice(
-		Connection *connection
-	);
+    /**
+     * Open Trustlet command
+     *
+     * @param connection Connection object
+     */
+    void processOpenTrustlet(Connection *connection);
 
-	void processNotify(
-		Connection *connection
-	);
+    /**
+     * NQ Connect command
+     *
+     * @param connection Connection object
+     */
+    void processNqConnect(Connection *connection);
 
-	void processCloseSession(
-		Connection *connection
-	);
+    /**
+     * Close Device command
+     *
+     * @param connection Connection object
+     */
+    void processCloseDevice(Connection *connection);
 
-	void processMapBulkBuf(
-		Connection *connection
-	);
+    /**
+     * Notify command
+     *
+     * @param connection Connection object
+     */
+    void processNotify(Connection *connection);
 
-	void processUnmapBulkBuf(
-		Connection *connection
-	);
+    /**
+     * Close Session command
+     *
+     * @param connection Connection object
+     */
+    void processCloseSession(Connection *connection);
 
-	void processGetVersion(
-		Connection *connection
-	);
+    /**
+     * Map Bulk buf command
+     *
+     * @param connection Connection object
+     */
+    void processMapBulkBuf(Connection *connection);
 
-	void processGetMobiCoreVersion(
-		Connection *connection
-	);
+    /**
+     * Unmap bulk buf command
+     *
+     * @param connection Connection object
+     */
+    void processUnmapBulkBuf(Connection *connection);
+
+    /**
+     * Get Version command
+     *
+     * @param connection Connection object
+     */
+    void processGetVersion(Connection *connection);
+
+    /**
+     * Get MobiCore version command
+     *
+     * @param connection Connection object
+     */
+    void processGetMobiCoreVersion(Connection *connection);
+
+    /**
+     * Generic Registry read command
+     *
+     * @param commandId Actual command id
+     * @param connection Connection object
+     */
+    void processRegistryReadData(uint32_t commandId, Connection *connection);
+
+    /**
+     * Generic Registry write command
+     *
+     * @param commandId Actual command id
+     * @param connection Connection object
+     */
+    void processRegistryWriteData(uint32_t commandId, Connection *connection);
+
+    /**
+     * Generic Registry Delete command
+     *
+     * @param commandId Actual command id
+     * @param connection Connection object
+     */
+    void processRegistryDeleteData(uint32_t commandId, Connection *connection);
 };
 
 #endif /* MOBICOREDRIVER_H_ */
