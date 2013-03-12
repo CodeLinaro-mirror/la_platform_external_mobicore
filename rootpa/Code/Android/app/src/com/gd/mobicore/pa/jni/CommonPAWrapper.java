@@ -36,8 +36,7 @@ OF THE POSSIBILITY OF SUCH DAMAGE.
 
 package com.gd.mobicore.pa.jni;
 
-import android.util.Log;
-import android.content.Intent;
+import com.gd.mobicore.pa.service.Log;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.telephony.TelephonyManager;
@@ -69,6 +68,7 @@ public class CommonPAWrapper {
     public native int doProvisioning(int uid, int spid, byte[] seAddress);
 	public native int installTrustlet(int dataType, byte[] tltOrKeyData, byte[] seAddress);
     public native int unregisterRootContainer(byte[] seAddress);
+    public native void setEnvironmentVariable(byte[] variable, byte[] value);    
 
     static{
         Log.d(TAG,"CommonPAWrapper.java: static");
@@ -124,5 +124,4 @@ public class CommonPAWrapper {
         service_.trustletInstallCallback(trustlet);
         Log.d(TAG,"<<CommonPAWrapper.trustletInstallCallback");        
     }
-
 }
