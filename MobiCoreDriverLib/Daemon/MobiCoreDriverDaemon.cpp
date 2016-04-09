@@ -113,7 +113,8 @@ void MobiCoreDriverDaemon::run(
 #warning "MOBICORE_COMPONENT_BUILD_TAG is not defined!"
 #endif
 
-    LOG_I_RELEASE("Build timestamp is %s %s", __DATE__, __TIME__);
+    //LOG_I_RELEASE("Build timestamp is %s %s", __DATE__, __TIME__);
+    LOG_I_RELEASE("Build timestamp ");
 
     int i;
 
@@ -1311,7 +1312,8 @@ void printUsage(
 )
 {
 #ifdef MOBICORE_COMPONENT_BUILD_TAG
-    fprintf(stderr, "<t-base Driver Daemon %u.%u. \"%s\" %s %s\n", DAEMON_VERSION_MAJOR, DAEMON_VERSION_MINOR, MOBICORE_COMPONENT_BUILD_TAG, __DATE__, __TIME__);
+    //fprintf(stderr, "<t-base Driver Daemon %u.%u. \"%s\" %s %s\n", DAEMON_VERSION_MAJOR, DAEMON_VERSION_MINOR, MOBICORE_COMPONENT_BUILD_TAG, __DATE__, __TIME__);
+    fprintf(stderr, "<t-base Driver Daemon %u.%u. \"%s\" \n", DAEMON_VERSION_MAJOR, DAEMON_VERSION_MINOR, MOBICORE_COMPONENT_BUILD_TAG);
 #else
 #warning "MOBICORE_COMPONENT_BUILD_TAG is not defined!"
 #endif
